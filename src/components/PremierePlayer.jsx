@@ -12,6 +12,11 @@ const IDLE_MS = 2600
 // YouTube flashes its own white pause icon for about 4.5s after play, resume or
 // seek, and has no setting to stop it. Our gold pause disc sits over it until it goes.
 const MASK_MS = 5000
+// Double tap the left or right of the picture to skip. Each extra tap skips again.
+const SKIP_SECONDS = 6
+const DOUBLE_TAP_MS = 280
+const KEEP_SKIPPING_MS = 700
+const SIDE = 0.4
 
 const Icon = ({ size = 20, children }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -26,6 +31,8 @@ const MUTED = <>{SPEAKER}<path d="m16 9.5 5 5m0-5-5 5" /></>
 const CAPTIONS = <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M10.5 10.4a2 2 0 1 0 0 3.2M17 10.4a2 2 0 1 0 0 3.2" /></>
 const EXPAND = <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
 const SHRINK = <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+const BACK = <path d="m11.5 7-5 5 5 5M18 7l-5 5 5 5" />
+const FORWARD = <path d="m12.5 7 5 5-5 5M6 7l5 5-5 5" />
 const ENLARGE = <><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M10 12H6.5m1.7-2-2 2 2 2M14 12h3.5m-1.7-2 2 2-2 2" /></>
 const REDUCE = <><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M6 12h3.5m-1.7-2 2 2-2 2M18 12h-3.5m1.7-2-2 2 2 2" /></>
 
@@ -78,6 +85,10 @@ export default function PremierePlayer({ premiere }) {
   const bigPlay = useRef(null)
   const idleTimer = useRef(0)
   const maskTimer = useRef(0)
+  const pointer = useRef('mouse')
+  const tap = useRef({ timer: 0, side: 0, at: 0, skippedAt: 0 })
+  const target = useRef({ time: 0, at: 0 })
+  const [skipped, setSkipped] = useState(null)
   const [masked, setMasked] = useState(true)
   const [entered, setEntered] = useState(false)
   const [controls, setControls] = useState(true)
@@ -146,6 +157,25 @@ export default function PremierePlayer({ premiere }) {
 
   const toggle = () => (running ? pause() : play())
 
+  const skip = (side) => {
+    // YouTube takes a moment to report a seek, so quick skips add up from the last one.
+    const from = Date.now() - target.current.at < 1000 ? target.current.time : getTime()
+    const to = Math.min(Math.max(0, duration - 1.5), Math.max(0, from + side * SKIP_SECONDS))
+    target.current = { time: to, at: Date.now() }
+    seek(to)
+    if (running) mask()
+    setSkipped((was) => ({ side, seconds: (was?.side === side ? was.seconds : 0) + SKIP_SECONDS, id: Date.now() }))
+  }
+  useEffect(() => {
+    if (!skipped) return
+    const id = setTimeout(() => setSkipped(null), 800)
+    return () => clearTimeout(id)
+  }, [skipped])
+  useEffect(() => {
+    const pending = tap.current
+    return () => clearTimeout(pending.timer)
+  }, [])
+
   const toggleFullscreen = async () => {
     if (document.fullscreenElement) return document.exitFullscreen()
     if (filled) return setFilled(false)
@@ -162,8 +192,24 @@ export default function PremierePlayer({ premiere }) {
     if (justPinched()) return
     if (menu) return setMenu(false)
     // On touch, the first tap brings the controls back and the next one pauses.
-    if (running && !controls && e.nativeEvent.pointerType === 'touch') return wake()
-    toggle()
+    const single = () => (running && !controls && pointer.current === 'touch' ? wake() : toggle())
+    const box = e.currentTarget.getBoundingClientRect()
+    const x = (e.clientX - box.left) / box.width
+    const side = !started || !duration ? 0 : x < SIDE ? -1 : x > 1 - SIDE ? 1 : 0
+    const last = tap.current
+    const now = Date.now()
+    const again = side && side === last.side && (now - last.at < DOUBLE_TAP_MS || now - last.skippedAt < KEEP_SKIPPING_MS)
+    clearTimeout(last.timer)
+    last.side = side
+    last.at = now
+    if (again) {
+      last.skippedAt = now
+      return skip(side)
+    }
+    last.skippedAt = 0
+    if (!side) return single()
+    // At the sides, wait a moment in case a second tap is coming.
+    last.timer = setTimeout(single, DOUBLE_TAP_MS)
   }
 
   const onKeyDown = (e) => {
@@ -172,6 +218,7 @@ export default function PremierePlayer({ premiere }) {
     else if (e.key === 'c' && captionsSrc) updatePrefs({ on: !prefs.on })
     else if (e.key === 'Escape' && menu) setMenu(false)
     else if (e.key === 'f') toggleFullscreen()
+    else if (started && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.type !== 'range') skip(e.key === 'ArrowLeft' ? -1 : 1)
     else if (big && (e.key === '+' || e.key === '=')) nudgeSize(0.25)
     else if (big && e.key === '-') nudgeSize(-0.25)
     else if (e.key === 'k' || (e.key === ' ' && e.target === frame.current)) {
@@ -187,6 +234,7 @@ export default function PremierePlayer({ premiere }) {
       role="group"
       aria-label={title}
       tabIndex={-1}
+      onPointerDownCapture={(e) => (pointer.current = e.pointerType)}
       onPointerMove={running ? wake : undefined}
       onFocus={running ? wake : undefined}
       onKeyDown={onKeyDown}
@@ -214,6 +262,13 @@ export default function PremierePlayer({ premiere }) {
         <div className="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-transparent to-obsidian/40" />
         <div className="cine-grain absolute inset-0" />
       </div>
+
+      {skipped && (
+        <div key={skipped.id} role="status" className={`premiere-skip ${skipped.side < 0 ? 'is-back' : 'is-forward'}`}>
+          <Icon size={30}>{skipped.side < 0 ? BACK : FORWARD}</Icon>
+          <span>{`${skipped.seconds} seconds`}<span className="sr-only">{skipped.side < 0 ? ' back' : ' forward'}</span></span>
+        </div>
+      )}
 
       {started && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[25] grid place-items-center">
