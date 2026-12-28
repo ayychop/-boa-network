@@ -11,9 +11,8 @@ export const site = {
   showreel: [
     {
       label: '01 - Trailer',
-      title: 'Mind States UK - Official Trailer',
-      // TODO: Replace this EP1 trailer with the EP2 trailer when ready.
-      url: 'https://www.youtube-nocookie.com/embed/1Luf9F3wl-k',
+      title: 'Mind States UK | Episode 2: The Twins | Official Trailer',
+      url: 'https://www.youtube-nocookie.com/embed/nWNf5M_vE1c',
     },
   ],
   // e.g. { label: 'Instagram', href: 'https://instagram.com/yourhandle' }

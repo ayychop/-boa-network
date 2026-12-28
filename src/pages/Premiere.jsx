@@ -89,6 +89,32 @@ export default function Premiere() {
               <p className="hud-label !text-gold">General release coming soon</p>
             </motion.div>
           </div>
+
+          {premiere.about && (
+            <motion.section
+              aria-labelledby="premiere-about"
+              className="premiere-column mt-10 grid gap-6 border-t border-bone/15 pt-9 sm:mt-14 sm:pt-12 lg:grid-cols-12 lg:gap-12"
+              initial={HIDDEN}
+              animate={cue ? SHOWN : undefined}
+              transition={enter(0.35)}
+            >
+              <h2 id="premiere-about" className="title-serif text-3xl sm:text-4xl lg:col-span-4">
+                {premiere.about.heading}
+              </h2>
+              <div className="space-y-5 lg:col-span-8">
+                {premiere.about.text.map((paragraph) => (
+                  <p key={paragraph} className="max-w-[65ch] text-base leading-relaxed text-bone/85 sm:text-lg">
+                    {paragraph}
+                  </p>
+                ))}
+                <ul className="flex flex-wrap gap-x-6 gap-y-2 pt-2">
+                  {premiere.about.details.map((detail) => (
+                    <li key={detail} className="text-sm text-bone/70">{detail}</li>
+                  ))}
+                </ul>
+              </div>
+            </motion.section>
+          )}
         </div>
       </section>
     </>

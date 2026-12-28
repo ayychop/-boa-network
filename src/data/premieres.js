@@ -8,7 +8,7 @@
 export const EP2_PREMIERE_LIVE = true
 
 // The unlisted YouTube video. Set VITE_EP2_PREMIERE_VIDEO_ID to use a different one.
-const EP2_VIDEO_ID = import.meta.env.VITE_EP2_PREMIERE_VIDEO_ID || 'l3bRt8QdAi8'
+const EP2_VIDEO_ID = import.meta.env.VITE_EP2_PREMIERE_VIDEO_ID || 'hJk2mj_gF_k'
 
 // For the next Premiere: add its switch and video ID above, then an entry here.
 const premieres = [
@@ -16,6 +16,15 @@ const premieres = [
     slug: 'mind-states-ep2',
     title: 'Mind States EP2',
     live: EP2_PREMIERE_LIVE,
+    // Shown under the player. Leave `about` out to hide it.
+    about: {
+      heading: 'Episode 2: The Twins',
+      text: [
+        "Tee and Tino are twin brothers who've been through the same things, but don't always see them the same way. They came to the UK to work hard, stay out of trouble and look after the family back home. Then one message changes everything, and they're left with a choice: go back, or stay and do whatever it takes.",
+        'Now they sit in the bando, and their minds keep going back to the days that brought them there. Same room, same struggle, two different minds.',
+      ],
+      details: ['Crime drama', '19 minutes', 'Contains strong language, violence and drug references'],
+    },
     videoId: EP2_VIDEO_ID,
     cover: '/media/mind-states-ep2-cover.jpg',
     // Subtitles, a WebVTT file. Leave `captions` out to hide the subtitle button.
