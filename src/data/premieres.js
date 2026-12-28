@@ -8,7 +8,7 @@
 export const EP2_PREMIERE_LIVE = true
 
 // The unlisted YouTube video. Set VITE_EP2_PREMIERE_VIDEO_ID to use a different one.
-const EP2_VIDEO_ID = import.meta.env.VITE_EP2_PREMIERE_VIDEO_ID || 'hJk2mj_gF_k'
+const EP2_VIDEO_ID = import.meta.env.VITE_EP2_PREMIERE_VIDEO_ID || 'SSss7I2YpJs'
 
 // For the next Premiere: add its switch and video ID above, then an entry here.
 const premieres = [

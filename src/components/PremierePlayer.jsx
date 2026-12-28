@@ -4,6 +4,7 @@ import Logo from './Logo'
 import { lockScroll } from './SmoothScroll'
 import { EASE_OUT_EXPO, HudCorners, MagneticButton } from './ui'
 import { useCaptionPrefs, useCaptions } from '../lib/captions'
+import { useFilmSize } from '../lib/useFilmSize'
 import { useYouTubePlayer } from '../lib/useYouTubePlayer'
 import { CaptionLayer, CaptionMenu } from './PremiereCaptions'
 
@@ -25,6 +26,8 @@ const MUTED = <>{SPEAKER}<path d="m16 9.5 5 5m0-5-5 5" /></>
 const CAPTIONS = <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M10.5 10.4a2 2 0 1 0 0 3.2M17 10.4a2 2 0 1 0 0 3.2" /></>
 const EXPAND = <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
 const SHRINK = <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+const ENLARGE = <><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M10 12H6.5m1.7-2-2 2 2 2M14 12h3.5m-1.7-2 2 2-2 2" /></>
+const REDUCE = <><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M6 12h3.5m-1.7-2 2 2-2 2M18 12h-3.5m1.7-2-2 2 2 2" /></>
 
 function ControlButton({ label, onClick, children, className = '', ...rest }) {
   return (
@@ -94,6 +97,7 @@ export default function PremierePlayer({ premiere }) {
   const running = status === 'playing' || status === 'buffering'
   const waiting = status === 'loading' || status === 'buffering'
   const big = fullscreen || filled
+  const { scale, enlarged, toggleSize, nudgeSize, justPinched } = useFilmSize(frame, big)
   const showControls = started && (controls || menu || !running)
 
   const wake = useCallback(() => {
@@ -155,6 +159,7 @@ export default function PremierePlayer({ premiere }) {
   }
 
   const onShield = (e) => {
+    if (justPinched()) return
     if (menu) return setMenu(false)
     // On touch, the first tap brings the controls back and the next one pauses.
     if (running && !controls && e.nativeEvent.pointerType === 'touch') return wake()
@@ -167,6 +172,8 @@ export default function PremierePlayer({ premiere }) {
     else if (e.key === 'c' && captionsSrc) updatePrefs({ on: !prefs.on })
     else if (e.key === 'Escape' && menu) setMenu(false)
     else if (e.key === 'f') toggleFullscreen()
+    else if (big && (e.key === '+' || e.key === '=')) nudgeSize(0.25)
+    else if (big && e.key === '-') nudgeSize(-0.25)
     else if (e.key === 'k' || (e.key === ' ' && e.target === frame.current)) {
       e.preventDefault()
       toggle()
@@ -187,7 +194,7 @@ export default function PremierePlayer({ premiere }) {
         big ? 'is-big' : 'glow-border rounded-xl sm:rounded-2xl'
       } ${filled ? 'is-filled' : ''} ${running && !controls ? 'cursor-none' : ''}`}
     >
-      <div className="premiere-stage">
+      <div className="premiere-stage premiere-film" style={big ? { transform: `scale(${scale})` } : undefined}>
         {/* Taller than the frame on purpose: YouTube draws its title and logo in
             the spare space above and below the picture, which is clipped away. */}
         <div ref={mount} className="premiere-embed" />
@@ -289,6 +296,11 @@ export default function PremierePlayer({ premiere }) {
               className={prefs.on ? 'is-lit' : ''}
             >
               {CAPTIONS}
+            </ControlButton>
+          )}
+          {big && (
+            <ControlButton label={enlarged ? 'Fit the whole picture' : 'Fill the screen'} onClick={toggleSize}>
+              {enlarged ? REDUCE : ENLARGE}
             </ControlButton>
           )}
           <ControlButton label={big ? 'Exit fullscreen' : 'Fullscreen'} onClick={toggleFullscreen}>

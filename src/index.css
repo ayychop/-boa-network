@@ -1054,6 +1054,13 @@ html.lenis body {
 .is-big .premiere-stage {
   width: min(100vw, calc(100dvh * 16 / 9));
 }
+/* In fullscreen a pinch resizes the film, never the page */
+.premiere-frame.is-big {
+  touch-action: none;
+}
+.is-big .premiere-film {
+  transition: transform 0.25s var(--ease-cine);
+}
 .premiere-embed {
   position: absolute;
   inset: -50% 0;
