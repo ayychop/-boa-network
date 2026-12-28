@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import CinematicImage from '../components/CinematicImage'
-import { StatusBadge } from '../components/cards'
+import { CardLink, NextEpisodeButton, PlayBadge, PlayDisc, PlayIcon, StatusBadge } from '../components/cards'
 import { LightBleed, Smoke, Spotlight } from '../components/Fog'
 import { LogoWatermark } from '../components/Logo'
 import {
@@ -15,19 +15,12 @@ import {
   Reveal,
   heroEnter as enter,
 } from '../components/ui'
+import { getCardLink } from '../data/premieres'
 import { STATUS, productionMeta, productions } from '../data/productions'
 import { useEntranceCue, useIntroPhase } from '../lib/intro'
 
 // Re-exported for anything still importing it from here.
 export { FilterBar } from '../components/ui'
-
-function PlayIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-      <path d="M7 4.5v15a.6.6 0 0 0 .9.5l12-7.5a.6.6 0 0 0 0-1l-12-7.5a.6.6 0 0 0-.9.5z" />
-    </svg>
-  )
-}
 
 /** Full-bleed featured title. The episode loads only when asked for. */
 function FeaturedHero({ production: p }) {
@@ -96,6 +89,7 @@ function FeaturedHero({ production: p }) {
                 <MagneticButton type="button" onClick={() => setPlaying(true)} aria-controls={`player-${p.slug}`}>
                   <PlayIcon /> Play {p.video.title.split(' - ').pop()}
                 </MagneticButton>
+                <NextEpisodeButton production={p} />
               </motion.div>
             )}
           </div>
@@ -132,11 +126,12 @@ function FeaturedHero({ production: p }) {
 
 /** Poster that grows out of the rail on hover and gives up its logline. */
 function Poster({ production: p, index }) {
+  const link = getCardLink(p.slug)
   const meta = productionMeta(p)
   const detail = p.logline || (p.status ? STATUS[p.status] : null)
   return (
     <motion.article
-      tabIndex={0}
+      tabIndex={link ? undefined : 0}
       aria-label={[p.title, meta, p.logline].filter(Boolean).join('. ')}
       className="group relative w-[clamp(14rem,62vw,22rem)] outline-none sm:w-[clamp(15rem,30vw,22rem)]"
       initial={{ opacity: 0, x: 60 }}
@@ -152,17 +147,22 @@ function Poster({ production: p, index }) {
           label="Poster · 2:3"
           className="rounded-xl sm:rounded-2xl"
         >
-          <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/30 to-transparent transition-opacity duration-700 group-hover:opacity-100 sm:opacity-80" />
+          {!p.coverArt && (
+            <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/30 to-transparent transition-opacity duration-700 group-hover:opacity-100 sm:opacity-80" />
+          )}
           {p.status && (
             <div className="absolute right-4 top-4">
               <StatusBadge status={p.status} />
             </div>
           )}
+          {link && !p.coverArt && <PlayBadge>{link.label}</PlayBadge>}
+          {link && p.coverArt && <PlayDisc className="absolute bottom-5 right-5" />}
           <div className="absolute inset-x-5 bottom-5 sm:inset-x-6 sm:bottom-6">
-            <h3 className="title-serif text-[clamp(2.75rem,5vw,4.25rem)] transition-transform duration-700 ease-[var(--ease-cine)] group-hover:-translate-y-1">
+            <h3 className={`title-serif ${p.coverArt ? 'text-[clamp(1.5rem,2.4vw,2rem)]' : 'text-[clamp(2.75rem,5vw,4.25rem)]'} transition-transform duration-700 ease-[var(--ease-cine)] group-hover:-translate-y-1`}>
               {p.title}
             </h3>
-            {(meta || detail) && (
+            {p.coverArt && meta && <p className="hud-label mt-2 !text-gold">{meta}</p>}
+            {!p.coverArt && (meta || detail) && (
               <div className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-700 ease-[var(--ease-cine)] group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-visible:grid-rows-[1fr] group-focus-visible:opacity-100 [@media(hover:none)]:grid-rows-[1fr] [@media(hover:none)]:opacity-100">
                 <div className="overflow-hidden">
                   {meta && <p className="hud-label mt-4 !text-gold">{meta}</p>}
@@ -174,6 +174,7 @@ function Poster({ production: p, index }) {
             )}
           </div>
         </CinematicImage>
+        {link && <CardLink link={link} title={p.title} />}
       </div>
     </motion.article>
   )

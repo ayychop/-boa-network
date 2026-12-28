@@ -2,6 +2,8 @@
 // and the cards hide whatever is missing.
 // image:  poster (2:3)        e.g. '/media/mind-states-uk-poster.jpg'
 // still:  wide still (2.39:1) e.g. '/media/mind-states-uk-still.jpg'
+// coverArt: true when the poster already carries its own title, so the cards
+//         set theirs small underneath instead of across the picture.
 // Leave either as null to keep the generated placeholder art.
 // video:  { title, url } YouTube embed, plays in place of the wide still.
 
@@ -27,14 +29,17 @@ export const productions = [
       title: 'Mind States UK - Episode 1',
       url: 'https://www.youtube-nocookie.com/embed/SnQglPC9S2M',
     },
+    // Adds a second play button beside the first. Its link comes from premieres.js.
+    nextEpisode: { slug: 'mind-states-ep2', label: 'Play Episode 2' },
     logline:
       'Five friends navigate daily life in Northwest London, juggling pressures from the streets, financial struggles, and differing aspirations for the future. Through flashbacks and personal reflections, Joe examines how their environment shapes his mindset and choices.',
   },
   {
     slug: 'mind-states-ep2',
     title: 'Mind States EP2',
-    type: 'Coming Soon',
-    image: null,
+    type: 'Out Now',
+    image: '/media/mind-states-ep2-poster.jpg',
+    coverArt: true,
     still: null,
   },
   {

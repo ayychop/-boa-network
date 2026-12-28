@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import CinematicImage from './CinematicImage'
 import { useSheen } from './Sheen'
-import { Arrow } from './ui'
+import { Arrow, MagneticButton } from './ui'
+import { getCardLink } from '../data/premieres'
 import { STATUS, productionMeta } from '../data/productions'
 
 const STATUS_STYLE = {
@@ -22,8 +23,56 @@ export function StatusBadge({ status }) {
   )
 }
 
+export function PlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+      <path d="M7 4.5v15a.6.6 0 0 0 .9.5l12-7.5a.6.6 0 0 0 0-1l-12-7.5a.6.6 0 0 0-.9.5z" />
+    </svg>
+  )
+}
+
+/** Gold pill on a card that can be watched. */
+export function PlayBadge({ children }) {
+  return (
+    <span className="absolute right-4 top-4 inline-flex items-center gap-2 rounded-full bg-gold px-3.5 py-2 text-xs font-semibold text-obsidian shadow-[0_10px_40px_-10px_rgb(226_168_75/0.8)]">
+      <PlayIcon /> {children}
+    </span>
+  )
+}
+
+/** The same cue as a small gold disc, for cover art that a pill would sit on top of. */
+export function PlayDisc({ className = '' }) {
+  return (
+    <span className={`grid h-11 w-11 place-items-center rounded-full bg-gold pl-0.5 text-obsidian shadow-[0_10px_40px_-8px_rgb(226_168_75/0.9)] ${className}`}>
+      <PlayIcon />
+    </span>
+  )
+}
+
+/** Play button for a production's next episode, once there is something to play. */
+export function NextEpisodeButton({ production: p }) {
+  const link = p.nextEpisode && getCardLink(p.nextEpisode.slug)
+  if (!link) return null
+  const target = link.to ? { to: link.to } : { href: link.href, target: '_blank', rel: 'noreferrer' }
+  return (
+    <MagneticButton {...target}>
+      <PlayIcon /> {p.nextEpisode.label}
+    </MagneticButton>
+  )
+}
+
+/** Covers a card so all of it is the link: a Premiere, or a video on YouTube. */
+export function CardLink({ link, title }) {
+  const props = {
+    'aria-label': `${title}, ${link.label}`,
+    className: 'absolute inset-0 z-10 rounded-xl sm:rounded-2xl',
+  }
+  return link.to ? <Link to={link.to} {...props} /> : <a href={link.href} target="_blank" rel="noreferrer" {...props} />
+}
+
 export function ProductionCard({ production: p }) {
   const meta = productionMeta(p)
+  const link = getCardLink(p.slug)
   return (
     <article className="group glow-border glass flex h-full flex-col overflow-hidden rounded-2xl">
       <CinematicImage
@@ -33,22 +82,28 @@ export function ProductionCard({ production: p }) {
         label="Poster · 2:3"
         className="transition-transform duration-[1.4s] ease-[var(--ease-cine)] group-hover:scale-[1.03]"
       >
-        <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/10 to-transparent" />
+        {!p.coverArt && <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/10 to-transparent" />}
+        {link && !p.coverArt && <PlayBadge>{link.label}</PlayBadge>}
         {p.status && (
           <div className="absolute right-4 top-4">
             <StatusBadge status={p.status} />
           </div>
         )}
-        <h3 className="absolute inset-x-5 bottom-5 text-3xl font-semibold leading-none tracking-[-0.04em] sm:text-4xl">
-          {p.title}
-        </h3>
+        {!p.coverArt && (
+          <h3 className="absolute inset-x-5 bottom-5 text-3xl font-semibold leading-none tracking-[-0.04em] sm:text-4xl">
+            {p.title}
+          </h3>
+        )}
       </CinematicImage>
       {(meta || p.logline) && (
         <div className="relative flex flex-1 flex-col gap-4 p-5">
-          {meta && <p className="hud-label !text-mist">{meta}</p>}
+          {p.coverArt && <h3 className="pr-14 text-2xl font-semibold leading-none tracking-[-0.04em]">{p.title}</h3>}
+          {p.coverArt && link && <PlayDisc className="absolute right-5 top-1/2 -translate-y-1/2" />}
+          {meta && <p className={`hud-label ${p.coverArt ? '!text-gold' : '!text-mist'}`}>{meta}</p>}
           {p.logline && <p className="leading-relaxed text-bone/80">{p.logline}</p>}
         </div>
       )}
+      {link && <CardLink link={link} title={p.title} />}
     </article>
   )
 }

@@ -9,7 +9,21 @@ export const INTRO_KEY = 'boa-intro-seen'
 
 function willPlay() {
   try {
+    // Premieres have an opening of their own.
+    if (window.location.pathname.startsWith('/premiere/')) return false
     return typeof window !== 'undefined' && !sessionStorage.getItem(INTRO_KEY) && !prefersReducedMotion()
+  } catch {
+    return false
+  }
+}
+
+export const premiereSeenKey = (slug) => `boa-premiere-seen-${slug}`
+
+/** A Premiere's opening plays once per visitor, and never with reduced motion. */
+export function premiereIntroIsDue(premiere) {
+  if (!premiere?.intro || prefersReducedMotion()) return false
+  try {
+    return !localStorage.getItem(premiereSeenKey(premiere.slug))
   } catch {
     return false
   }

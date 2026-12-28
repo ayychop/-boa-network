@@ -88,7 +88,8 @@ export default function TalentProfile() {
                   <ul className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
                     {credits.map((c) => (
                       <li key={c.slug} className="flex flex-wrap items-center justify-between gap-3 py-4">
-                        <span className="text-xl font-medium tracking-tight">
+                        <span className="flex items-center text-xl font-medium tracking-tight">
+                          {c.image && <img src={c.image} alt="" loading="lazy" className="mr-4 w-14 rounded-md" />}
                           {c.title} {c.type && <span className="ml-2 text-sm text-mist">{c.type}</span>}
                         </span>
                         {c.status && <StatusBadge status={c.status} />}

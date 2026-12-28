@@ -226,11 +226,13 @@ export default function Contact() {
                   {site.email}
                 </a>
               </p>
-              <p>
-                <a href={`mailto:${site.castingEmail}`} className="text-bone/85 hover:text-gold">
-                  {site.castingEmail}
-                </a>
-              </p>
+              {site.castingEmail !== site.email && (
+                <p>
+                  <a href={`mailto:${site.castingEmail}`} className="text-bone/85 hover:text-gold">
+                    {site.castingEmail}
+                  </a>
+                </p>
+              )}
             </div>
           </Reveal>
 

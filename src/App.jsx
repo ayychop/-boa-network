@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { createPortal } from 'react-dom'
+import { BrowserRouter, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { MotionConfig, motion } from 'framer-motion'
 import SmoothScroll from './components/SmoothScroll'
 import Loader from './components/Loader'
@@ -7,9 +8,12 @@ import Fog from './components/Fog'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import Home from './pages/Home'
+import { getLivePremiere } from './data/premieres'
+import { premiereIntroIsDue } from './lib/intro'
 
 const About = lazy(() => import('./pages/About'))
 const Productions = lazy(() => import('./pages/Productions'))
+const Premiere = lazy(() => import('./pages/Premiere'))
 const Talent = lazy(() => import('./pages/Talent'))
 const TalentProfile = lazy(() => import('./pages/TalentProfile'))
 const Access = lazy(() => import('./pages/Access'))
@@ -20,6 +24,13 @@ const CommunityGuidelines = lazy(() => import('./pages/CommunityGuidelines'))
 const ChildSafety = lazy(() => import('./pages/ChildSafety'))
 const DeleteAccount = lazy(() => import('./pages/DeleteAccount'))
 const NotFound = lazy(() => import('./pages/NotFound'))
+
+/** Black until the Premiere page arrives, so the menu never flashes before its opening. */
+function PremiereCurtain() {
+  const { slug } = useParams()
+  if (!premiereIntroIsDue(getLivePremiere(slug))) return <div className="min-h-viewport" />
+  return createPortal(<div className="fixed inset-0 z-[130] bg-black" />, document.body)
+}
 
 function Pages() {
   const location = useLocation()
@@ -37,6 +48,7 @@ function Pages() {
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/productions" element={<Productions />} />
+          <Route path="/premiere/:slug" element={<Suspense fallback={<PremiereCurtain />}><Premiere /></Suspense>} />
           <Route path="/talent" element={<Talent />} />
           <Route path="/talent/:slug" element={<TalentProfile />} />
           <Route path="/access" element={<Access />} />

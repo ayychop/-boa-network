@@ -5,7 +5,7 @@ import CinematicImage from '../components/CinematicImage'
 import Showreel from '../components/Showreel'
 import { FogBank, LightBleed, LightCone, Smoke, Spotlight } from '../components/Fog'
 import { LogoWatermark } from '../components/Logo'
-import { FounderPortrait, ProductionCard, StatusBadge } from '../components/cards'
+import { FounderPortrait, NextEpisodeButton, ProductionCard, StatusBadge } from '../components/cards'
 import {
   Arrow,
   ClosingCTA,
@@ -273,6 +273,11 @@ function Featured() {
                   </div>
                 </div>
               </Link>
+              {p.nextEpisode && (
+                <div className="mt-8 lg:flex lg:justify-end">
+                  <NextEpisodeButton production={p} />
+                </div>
+              )}
             </Reveal>
           ))}
         </div>
