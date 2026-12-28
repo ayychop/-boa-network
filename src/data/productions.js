@@ -5,7 +5,8 @@
 // coverArt: true when the poster already carries its own title, so the cards
 //         set theirs small underneath instead of across the picture.
 // Leave either as null to keep the generated placeholder art.
-// video:  { title, url } YouTube embed, plays in place of the wide still.
+// video:  { title, videoId, cover, intro, picture } plays in the BOA player in place of the wide still.
+//         videoId is the end of the YouTube link. The rest is explained in BoaPlayer.jsx.
 
 export const STATUS = {
   development: 'In Development',
@@ -27,7 +28,10 @@ export const productions = [
     still: null,
     video: {
       title: 'Mind States UK - Episode 1',
-      url: 'https://www.youtube-nocookie.com/embed/SnQglPC9S2M',
+      videoId: 'SnQglPC9S2M',
+      intro: { wide: '/media/mind-states-ep1-still.jpg' },
+      cover: '/media/mind-states-ep1-cover.jpg',
+      picture: 2.08,
     },
     // Adds a second play button beside the first. Its link comes from premieres.js.
     nextEpisode: { slug: 'mind-states-ep2', label: 'Play Episode 2' },

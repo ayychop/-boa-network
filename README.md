@@ -13,7 +13,7 @@ npm run preview  # serve the production build
 
 | What | Where |
 | --- | --- |
-| Emails, showreel URL, social links, founder bios | `src/data/site.js` |
+| Emails, showreel videos, social links, founder bios | `src/data/site.js` |
 | Productions slate | `src/data/productions.js` |
 | Talent roster | `src/data/talent.js` |
 | Pathways, casting calls, FAQs | `src/data/access.js` |

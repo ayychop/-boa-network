@@ -6,13 +6,18 @@ export const site = {
   location: 'United Kingdom',
   email: 'info@boanetworks.com',
   castingEmail: 'info@boanetworks.com',
-  // Showreel videos, shown top to bottom in this order.
-  // url is a YouTube embed URL: https://www.youtube-nocookie.com/embed/VIDEO_ID
+  // Showreel videos, shown top to bottom in this order, in the BOA player.
+  // videoId: the end of the YouTube link. intro.wide: textless art before it plays.
+  // cover: art while paused. next: what to offer when it ends.
   showreel: [
     {
       label: '01 - Trailer',
       title: 'Mind States UK | Episode 2: The Twins | Official Trailer',
-      url: 'https://www.youtube-nocookie.com/embed/nWNf5M_vE1c',
+      videoId: 'nWNf5M_vE1c',
+      intro: { wide: '/media/mind-states-ep2-still.jpg' },
+      cover: '/media/mind-states-ep2-cover.jpg',
+      picture: 2.39,
+      next: { slug: 'mind-states-ep2', label: 'Watch Episode 2' },
     },
   ],
   // e.g. { label: 'Instagram', href: 'https://instagram.com/yourhandle' }

@@ -19,7 +19,7 @@ function Line({ words, said, style, size, voice }) {
 }
 
 /** Follows the film and shows the line being spoken. */
-export function CaptionLayer({ cues, getTime, playing, prefs, lift }) {
+export function CaptionLayer({ cues, getTime, playing, rate = 1, prefs, lift }) {
   const [now, setNow] = useState({ cue: -1, said: 0 })
 
   useEffect(() => {
@@ -34,7 +34,7 @@ export function CaptionLayer({ cues, getTime, playing, prefs, lift }) {
         step = reported
         stepAt = clock
       }
-      const t = reported + Math.min(0.6, (clock - stepAt) / 1000)
+      const t = reported + Math.min(0.6, ((clock - stepAt) / 1000) * rate)
       const cue = cues.findIndex((c) => t >= c.start && t < c.end)
       const said = cue < 0 ? 0 : cues[cue].words.filter((word) => word.time <= t).length
       setNow((was) => (was.cue === cue && was.said === said ? was : { cue, said }))
@@ -42,7 +42,7 @@ export function CaptionLayer({ cues, getTime, playing, prefs, lift }) {
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [cues, getTime, playing])
+  }, [cues, getTime, playing, rate])
 
   const line = playing ? cues[now.cue] : null
   return (

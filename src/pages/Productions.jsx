@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import BoaPlayer from '../components/BoaPlayer'
 import CinematicImage from '../components/CinematicImage'
 import { CardLink, NextEpisodeButton, PlayBadge, PlayDisc, PlayIcon, StatusBadge } from '../components/cards'
 import { LightBleed, Smoke, Spotlight } from '../components/Fog'
@@ -106,16 +107,7 @@ function FeaturedHero({ production: p }) {
               animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0 round 1rem)' }}
               transition={{ duration: 1.1, ease: EASE_EXPO }}
             >
-              <div className="glow-border relative overflow-hidden rounded-xl bg-black sm:rounded-2xl" style={{ aspectRatio: '16 / 9' }}>
-                <iframe
-                  src={`${p.video.url}?autoplay=1&rel=0`}
-                  title={p.video.title}
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  className="absolute inset-0 h-full w-full border-0"
-                />
-              </div>
+              <BoaPlayer video={p.video} playLabel={`Play ${p.video.title.split(' - ').pop()}`} next={p.nextEpisode} autoStart />
             </motion.div>
           )}
         </AnimatePresence>

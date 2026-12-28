@@ -43,7 +43,7 @@ const END_GUARD = 0.6
  * `mount` is a ref to an empty element; nothing loads until `enabled`.
  * status: idle | loading | playing | buffering | paused | ended | error
  */
-export function useYouTubePlayer({ mount, videoId, title, enabled }) {
+export function useYouTubePlayer({ mount, videoId, title, enabled, startAt = 0 }) {
   const player = useRef(null)
   const ready = useRef(false)
   const wantsPlay = useRef(false)
@@ -53,6 +53,9 @@ export function useYouTubePlayer({ mount, videoId, title, enabled }) {
   const [muted, setMuted] = useState(false)
   const [time, setTime] = useState(0)
   const [duration, setDuration] = useState(0)
+  const [rate, setRateState] = useState(1)
+  // True while the film runs silently because the browser refused sound.
+  const [silenced, setSilenced] = useState(false)
 
   useEffect(() => {
     const root = mount.current
@@ -70,7 +73,7 @@ export function useYouTubePlayer({ mount, videoId, title, enabled }) {
           videoId,
           width: '100%',
           height: '100%',
-          playerVars: { ...PLAYER_VARS, origin: window.location.origin },
+          playerVars: { ...PLAYER_VARS, start: Math.floor(startAt), origin: window.location.origin },
           events: {
             onReady: ({ target }) => {
               const frame = target.getIframe()
@@ -99,6 +102,7 @@ export function useYouTubePlayer({ mount, videoId, title, enabled }) {
             onAutoplayBlocked: ({ target }) => {
               target.mute()
               setMuted(true)
+              setSilenced(true)
               target.playVideo()
             },
           },
@@ -118,7 +122,7 @@ export function useYouTubePlayer({ mount, videoId, title, enabled }) {
       setStarted(false)
       setTime(0)
     }
-  }, [mount, videoId, title, enabled])
+  }, [mount, videoId, title, enabled, startAt])
 
   // Progress, and the guard that stops before YouTube's end screen.
   useEffect(() => {
@@ -129,7 +133,7 @@ export function useYouTubePlayer({ mount, videoId, title, enabled }) {
       const now = p.getCurrentTime()
       const total = p.getDuration()
       setTime(now)
-      if (total && now >= total - END_GUARD) {
+      if (total && now >= total - END_GUARD * Math.max(1, p.getPlaybackRate())) {
         ended.current = true
         p.pauseVideo()
         setStatus('ended')
@@ -160,6 +164,13 @@ export function useYouTubePlayer({ mount, videoId, title, enabled }) {
     const next = !player.current.isMuted()
     next ? player.current.mute() : player.current.unMute()
     setMuted(next)
+    setSilenced(false)
+  }, [])
+
+  const setRate = useCallback((next) => {
+    if (!ready.current) return
+    player.current.setPlaybackRate(next)
+    setRateState(next)
   }, [])
 
   const seek = useCallback((seconds) => {
@@ -171,5 +182,5 @@ export function useYouTubePlayer({ mount, videoId, title, enabled }) {
 
   const getTime = useCallback(() => player.current?.getCurrentTime?.() ?? 0, [])
 
-  return { getTime, status, started, muted, time, duration, play, pause, toggleMute, seek }
+  return { getTime, status, started, muted, silenced, time, duration, rate, play, pause, toggleMute, seek, setRate }
 }

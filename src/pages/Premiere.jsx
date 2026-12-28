@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import { LightBleed, Smoke, Spotlight } from '../components/Fog'
 import { LogoWatermark } from '../components/Logo'
 import PremiereIntro from '../components/PremiereIntro'
-import PremierePlayer from '../components/PremierePlayer'
+import BoaPlayer from '../components/BoaPlayer'
 import { HERO_HIDDEN as HIDDEN, HERO_SHOWN as SHOWN, heroEnter as enter } from '../components/ui'
 import { getLivePremiere } from '../data/premieres'
 import { premiereIntroIsDue, useEntranceCue } from '../lib/intro'
@@ -66,7 +66,7 @@ export default function Premiere() {
             animate={cue ? { opacity: 1 } : undefined}
             transition={{ duration: 0.9, ease: 'linear' }}
           >
-            <PremierePlayer premiere={premiere} />
+            <BoaPlayer video={premiere} playLabel="Play Premiere" welcome />
           </motion.div>
 
           <div className="premiere-column mt-9 flex flex-col gap-6 sm:mt-12 lg:flex-row lg:items-end lg:justify-between lg:gap-12">

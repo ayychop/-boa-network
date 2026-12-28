@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import CinematicImage from '../components/CinematicImage'
-import Showreel from '../components/Showreel'
+import BoaPlayer from '../components/BoaPlayer'
 import { FogBank, LightBleed, LightCone, Smoke, Spotlight } from '../components/Fog'
 import { LogoWatermark } from '../components/Logo'
 import { FounderPortrait, NextEpisodeButton, ProductionCard, StatusBadge } from '../components/cards'
@@ -195,9 +195,9 @@ function Reel() {
         <SectionLabel index="02">Showreel</SectionLabel>
         <div className="space-y-16 sm:space-y-24">
           {site.showreel.map((video) => (
-            <Reveal key={video.url}>
+            <Reveal key={video.videoId}>
               <p className="hud-label mb-4 !text-gold sm:mb-5">{video.label}</p>
-              <Showreel url={video.url} title={video.title} />
+              <BoaPlayer video={video} playLabel="Play trailer" next={video.next} />
             </Reveal>
           ))}
         </div>
@@ -227,23 +227,7 @@ function Featured() {
         <div className="space-y-16 sm:space-y-28">
           {featured.map((p, i) => (
             <Reveal key={p.slug} as="article">
-              {p.video && (
-                <div
-                  className="glow-border relative overflow-hidden rounded-xl bg-black sm:rounded-2xl"
-                  style={{ aspectRatio: '2.39 / 1' }}
-                >
-                  <iframe
-                    src={p.video.url}
-                    title={p.video.title}
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                    loading="lazy"
-                    style={{ width: '100%', height: '100%', border: 0 }}
-                  />
-                  <HudCorners inset="inset-3 sm:inset-5" />
-                </div>
-              )}
+              {p.video && <BoaPlayer video={p.video} playLabel={`Play ${p.video.title.split(' - ').pop()}`} next={p.nextEpisode} />}
               <Link to="/productions" className="group block" aria-label={`${p.title} — view productions`}>
                 {!p.video && (
                   <CinematicImage

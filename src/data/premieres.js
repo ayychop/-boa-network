@@ -26,6 +26,8 @@ const premieres = [
       details: ['Crime drama', '19 minutes', 'Contains strong language, violence and drug references'],
     },
     videoId: EP2_VIDEO_ID,
+    // The film's own shape inside the 16:9 video, so Fill the screen can hide its black bars.
+    picture: 2.08,
     cover: '/media/mind-states-ep2-cover.jpg',
     // Subtitles, a WebVTT file. Leave `captions` out to hide the subtitle button.
     captions: '/captions/mind-states-ep2.vtt',
