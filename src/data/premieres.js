@@ -7,8 +7,8 @@
 //        Make the video public on YouTube before turning this off.
 export const EP2_PREMIERE_LIVE = true
 
-// Comes from the environment, not the code, because this repository is public.
-const EP2_VIDEO_ID = import.meta.env.VITE_EP2_PREMIERE_VIDEO_ID
+// The unlisted YouTube video. Set VITE_EP2_PREMIERE_VIDEO_ID to use a different one.
+const EP2_VIDEO_ID = import.meta.env.VITE_EP2_PREMIERE_VIDEO_ID || 'l3bRt8QdAi8'
 
 // For the next Premiere: add its switch and video ID above, then an entry here.
 const premieres = [
