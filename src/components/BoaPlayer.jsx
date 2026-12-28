@@ -80,7 +80,7 @@ function Veil({ title, art, onEnter }) {
         <h2 className="title-serif mt-4 max-w-[17ch] text-[clamp(2.1rem,4.6vw,4.25rem)] italic !leading-[1] sm:mt-5">
           Welcome to the exclusive Premiere of {title}
         </h2>
-        <p className="mt-4 text-sm text-bone/75 sm:mt-6 sm:text-base">You are watching before general release</p>
+        <p className="mt-4 text-sm text-bone/75 sm:mt-6 sm:text-base">Exclusive on BOA NETWORK</p>
         <MagneticButton type="button" onClick={onEnter} className="mt-7 sm:mt-9">
           Enter Premiere
         </MagneticButton>
