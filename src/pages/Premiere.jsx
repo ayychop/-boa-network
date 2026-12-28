@@ -86,7 +86,6 @@ export default function Premiere() {
               transition={enter(0.25)}
             >
               <p className="text-lg text-bone/85 sm:text-xl">Watch exclusively on BOA NETWORK</p>
-              <p className="hud-label !text-gold">General release coming soon</p>
             </motion.div>
           </div>
 
