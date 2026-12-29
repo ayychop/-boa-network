@@ -996,6 +996,176 @@ html.lenis body {
 }
 
 /* ───────── VIP Premiere ───────── */
+
+/* The opening. Opacity and transform only, so it never waits for the page.
+   Hidden parts sit at 0.001, not 0: they are drawn before their moment comes. */
+:root[data-opening] #root * {
+  animation-play-state: paused !important;
+}
+.opening-camera {
+  will-change: transform;
+  animation: opening-camera 8s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+}
+.opening-art {
+  will-change: opacity;
+  animation: opening-show 0.05s linear 1.7s both;
+}
+.opening-dark {
+  position: absolute;
+  inset: -1px;
+  will-change: opacity;
+  animation: opening-lamp 1.1s linear 1.7s both;
+}
+.opening-dark.is-left {
+  background: linear-gradient(90deg, #000 44%, transparent 60%);
+}
+.opening-dark.is-right {
+  background: linear-gradient(270deg, #000 44%, transparent 60%);
+  animation-delay: 2.4s;
+}
+.opening-smoke {
+  will-change: opacity;
+  animation: opening-show 2.5s ease 1.8s both;
+}
+.opening-smoke .smoke-near {
+  mix-blend-mode: normal;
+}
+.opening-pulse {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44rem);
+  aspect-ratio: 5 / 1;
+  transform: translate(-50%, -50%);
+}
+.opening-line {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+}
+.opening-line.is-blue {
+  --to: -23%;
+  animation: opening-part 1.5s cubic-bezier(0.16, 1, 0.3, 1) 1.5s both, opening-blink 1.5s linear 1.5s both;
+}
+.opening-line.is-amber {
+  --to: 23%;
+  animation: opening-part 1.5s cubic-bezier(0.16, 1, 0.3, 1) 1.5s both, opening-blink 1.5s linear 1.5s both;
+}
+.opening-line.is-gold {
+  animation: opening-hide 0.3s ease 1.5s both;
+}
+/* A window slides across while its contents slide back: the line draws itself */
+.opening-wipe,
+.opening-unwipe {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  animation: opening-wipe 1.3s cubic-bezier(0.6, 0, 0.3, 1) 0.25s both;
+}
+.opening-wipe {
+  --from: -100%;
+  inset-block: -20%;
+  overflow: hidden;
+}
+.opening-unwipe {
+  --from: 100%;
+  inset-block: 14.2857%;
+}
+.opening-flare {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 8rem;
+  margin-top: -4rem;
+  background:
+    linear-gradient(90deg, transparent, #6fb1ff 30%, #fff4dc 50%, #ffa53d 70%, transparent) center / 100% 1.5px no-repeat,
+    radial-gradient(closest-side, rgb(245 200 120 / 0.42), rgb(245 200 120 / 0.12) 45%, transparent);
+  will-change: transform, opacity;
+  animation: opening-flare 1.5s ease-out 3.95s both;
+}
+.opening-ghost {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+  animation: opening-meet 1.5s cubic-bezier(0.16, 1, 0.3, 1) 3.3s both, opening-ghost 1.9s linear 3.3s both;
+}
+.opening-ghost.is-left {
+  --from: -38%;
+}
+.opening-ghost.is-right {
+  --from: 38%;
+}
+.opening-title {
+  display: block;
+  text-shadow: 0 0 90px rgb(226 168 75 / 0.55), 0 4px 40px rgb(0 0 0 / 0.7);
+  will-change: opacity;
+  animation: opening-show 0.8s ease 4.1s both;
+}
+.opening-logo {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  margin-top: 1.25rem;
+  display: flex;
+  justify-content: center;
+  will-change: transform, opacity;
+  animation: opening-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 4.6s both;
+}
+@media (min-width: 640px) {
+  .opening-logo {
+    margin-top: 2rem;
+  }
+}
+@keyframes opening-camera {
+  from { transform: scale(1.16); }
+  to { transform: scale(1); }
+}
+@keyframes opening-show {
+  from { opacity: 0.001; }
+  to { opacity: 1; }
+}
+@keyframes opening-hide {
+  to { opacity: 0; }
+}
+@keyframes opening-lamp {
+  0% { opacity: 1; }
+  8% { opacity: 0.45; }
+  20% { opacity: 0.92; }
+  32% { opacity: 0.3; }
+  45% { opacity: 0.7; }
+  100% { opacity: 0; }
+}
+@keyframes opening-part {
+  from { transform: translateY(0); }
+  to { transform: translateY(var(--to)); }
+}
+@keyframes opening-blink {
+  0% { opacity: 0.001; }
+  12% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes opening-wipe {
+  from { transform: translateX(var(--from)); }
+  to { transform: translateX(0); }
+}
+@keyframes opening-flare {
+  0% { transform: scaleX(0.001); opacity: 0.001; }
+  35% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1.2); opacity: 0; }
+}
+@keyframes opening-meet {
+  from { transform: translateX(var(--from)); }
+  to { transform: translateX(0); }
+}
+@keyframes opening-ghost {
+  0% { opacity: 0.001; }
+  20%, 70% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+@keyframes opening-rise {
+  from { opacity: 0.001; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 /* No selecting, dragging or long-press menus around the player */
 .premiere-lock {
   -webkit-user-select: none;

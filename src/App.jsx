@@ -13,7 +13,8 @@ import { premiereIntroIsDue } from './lib/intro'
 
 const About = lazy(() => import('./pages/About'))
 const Productions = lazy(() => import('./pages/Productions'))
-const Premiere = lazy(() => import('./pages/Premiere'))
+const loadPremiere = () => import('./pages/Premiere')
+const Premiere = lazy(loadPremiere)
 const Talent = lazy(() => import('./pages/Talent'))
 const TalentProfile = lazy(() => import('./pages/TalentProfile'))
 const Access = lazy(() => import('./pages/Access'))
@@ -24,6 +25,9 @@ const CommunityGuidelines = lazy(() => import('./pages/CommunityGuidelines'))
 const ChildSafety = lazy(() => import('./pages/ChildSafety'))
 const DeleteAccount = lazy(() => import('./pages/DeleteAccount'))
 const NotFound = lazy(() => import('./pages/NotFound'))
+
+// Fetched quietly once the site has settled, so pressing Play Episode opens straight away.
+if (typeof window !== 'undefined') window.addEventListener('load', () => setTimeout(() => loadPremiere().catch(() => {}), 3000), { once: true })
 
 /** Black until the Premiere page arrives, so the menu never flashes before its opening. */
 function PremiereCurtain() {
