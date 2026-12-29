@@ -1253,10 +1253,14 @@ html.lenis body {
   position: absolute;
   inset: -50% 0;
 }
+/* Laid out at 4K and shrunk to fit, see useYouTubePlayer.js */
 .premiere-embed iframe {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: var(--film-width, 100%);
+  max-width: none;
+  height: calc(100% / var(--film-fit, 1));
+  transform: scale(var(--film-fit, 1));
+  transform-origin: 0 0;
   border: 0;
   pointer-events: none;
 }

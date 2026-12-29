@@ -38,6 +38,25 @@ const PLAYER_VARS = {
 // Stop just short of the end, before YouTube can draw its related videos.
 const END_GUARD = 0.6
 
+// YouTube ignores requests for a quality and goes by the size of its player, so
+// the player is laid out at 4K and shrunk to fit. It still steps down by itself
+// when the viewer's connection can't keep up.
+const FULL_WIDTH = 3840
+
+function fitAtFullQuality(root) {
+  const fit = () => {
+    const shown = root.clientWidth
+    if (!shown) return
+    const width = Math.max(shown, FULL_WIDTH)
+    root.style.setProperty('--film-width', `${width}px`)
+    root.style.setProperty('--film-fit', shown / width)
+  }
+  fit()
+  const watcher = new ResizeObserver(fit)
+  watcher.observe(root)
+  return () => watcher.disconnect()
+}
+
 /**
  * Drives a YouTube embed with no visible YouTube controls.
  * `mount` is a ref to an empty element; nothing loads until `enabled`.
@@ -63,6 +82,7 @@ export function useYouTubePlayer({ mount, videoId, title, enabled, startAt = 0 }
     let gone = false
     const host = document.createElement('div')
     root.append(host)
+    const stopFitting = fitAtFullQuality(root)
 
     loadApi()
       .then((YT) => {
@@ -112,6 +132,7 @@ export function useYouTubePlayer({ mount, videoId, title, enabled, startAt = 0 }
 
     return () => {
       gone = true
+      stopFitting()
       ready.current = false
       wantsPlay.current = false
       ended.current = false
